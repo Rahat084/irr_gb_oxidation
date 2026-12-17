@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "Kernel.h"
+#include "ADKernelGrad.h"
 
 /**
  * Define the Kernel for a convection operator that looks like:
@@ -18,7 +18,7 @@
  *
  * where V is a given constant velocity field.
  */
-class GrainBoundaryDrift : public Kernel
+class ADOxyDrift : public ADKernelGrad
 {
 public:
   /**
@@ -26,7 +26,8 @@ public:
    * string and a InputParameters object, just like other
    * Kernel-derived classes.
    */
-  GrainBoundaryDrift(const InputParameters & parameters);
+
+  ADOxyDrift(const InputParameters & parameters);
 
   /**
    * validParams returns the parameters that this Kernel accepts / needs
@@ -35,23 +36,8 @@ public:
   static InputParameters validParams();
 
 protected:
-  /**
-   * Responsible for computing the residual at one quadrature point.
-   * This function should always be defined in the .C file.
-   */
-  virtual Real computeQpResidual() override;
 
-  /**
-   * Responsible for computing the diagonal block of the preconditioning matrix.
-   * This is essentially the partial derivative of the residual with respect to
-   * the variable this kernel operates on ("u").
-   *
-   * Note that this can be an approximation or linearization.  In this case it's
-   * not because the Jacobian of this operator is easy to calculate.
-   *
-   * This function should always be defined in the .C file.
-   */
-  virtual Real computeQpJacobian() override;
+  virtual ADRealVectorValue precomputeQpResidual() override;
 
 private:
   /**
@@ -59,10 +45,9 @@ private:
    * computing dot products.
    */
   //RealVectorValue _velocity;
-  Real _coeff;
+  const PostprocessorValue & _diff_coef;
   const Real _Vatom;
   const Real _k;
   const Real _T;
-  const VariableValue& _gbNormalStress;
   const VariableGradient& _gbNormalStressGradient;
 };

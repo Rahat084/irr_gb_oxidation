@@ -1,15 +1,32 @@
 
 [Mesh]
-  [rectangle]
-    type = GeneratedMeshGenerator
-    dim = 1 
-    nx = 1000
-    xmax = 7E-2
-    xmin = 0
+  [./fmg]
+    type = FileMeshGenerator
+    file = interface_phy.msh
+    allow_renumbering = False
+  []
+  [scale_down]
+    type = TransformGenerator
+    input = fmg
+    transform = SCALE
+    vector_value = '1.49e-3 1.49e-3 1.49e-3'
   []
 []
 
+[UserObjects]
+  [./soln]
+    type = SolutionUserObject
+    mesh = "irrFCC_bicrystalDiff1_out_sub_diffuse0.e"
+    system_variables = grainBoundaryNormalStress
+    timestep = 1500 
+  [../]
+[]
+
 [AuxVariables]
+  [./grainBoundaryNormalStress]
+    order = FIRST
+    family = LAGRANGE
+  [../]
   [./C_Fe]
     order = CONSTANT
     family = MONOMIAL
@@ -20,35 +37,32 @@
     family = MONOMIAL
     initial_condition = 0.2
   [../]
-  [./C_FeO]
+  [./C_Si]
+    order = CONSTANT
+    family = MONOMIAL
+    initial_condition = 0.0027
+  [../]
+  [./C_Cr2O3]
     order = CONSTANT
     family = MONOMIAL
   [../]
-  [./C_CrO]
+  [./C_Fe3O4]
     order = CONSTANT
     family = MONOMIAL
   [../]
-  [./C_CrO2]
+  [./C_SiO2]
     order = CONSTANT
     family = MONOMIAL
   [../]
-  [./C_CrO3]
+  [./R_Cr2O3_form]
     order = CONSTANT
     family = MONOMIAL
   [../]
-  [./R_FeO_form]
+  [./R_Fe3O4_form]
     order = CONSTANT
     family = MONOMIAL
   [../]
-  [./R_CrO_form]
-    order = CONSTANT
-    family = MONOMIAL
-  [../]
-  [./R_CrO2_form]
-    order = CONSTANT
-    family = MONOMIAL
-  [../]
-  [./R_CrO3_form]
+  [./R_SiO2_form]
     order = CONSTANT
     family = MONOMIAL
   [../]
@@ -60,6 +74,10 @@
     order = CONSTANT
     family = MONOMIAL
   [../]
+  [./R_Si_consume]
+    order = CONSTANT
+    family = MONOMIAL
+  [../]
   [./C_Fe_consume]
     order = CONSTANT
     family = MONOMIAL
@@ -68,28 +86,33 @@
     order = CONSTANT
     family = MONOMIAL
   [../]
+  [./C_Si_consume]
+    order = CONSTANT
+    family = MONOMIAL
+  [../]
 []
 
 [AuxKernels]
-  [./R_FeO_form]
-    type = ADMaterialRealAux
-    variable = R_FeO_form
-    property = "form_rate_FeO"
+  [./grainBoundaryStress]
+    type = SolutionAux
+    variable = grainBoundaryNormalStress
+    solution = soln
+    from_variable = grainBoundaryNormalStress
   [../]
-  [./R_CrO_form]
+  [./R_Cr2O3_form]
     type = ADMaterialRealAux
-    variable = R_CrO_form
-    property = "form_rate_CrO"
+    variable = R_Cr2O3_form
+    property = "form_rate_Cr2O3"
   [../]
-  [./R_CrO2_form]
+  [./R_Fe3O4_form]
     type = ADMaterialRealAux
-    variable = R_CrO3_form
-    property = "form_rate_CrO3"
+    variable = R_Fe3O4_form
+    property = "form_rate_Fe3O4"
   [../]
-  [./R_CrO3_form]
+  [./R_SiO2_form]
     type = ADMaterialRealAux
-    variable = R_CrO2_form
-    property = "form_rate_CrO2"
+    variable = R_SiO2_form
+    property = "form_rate_SiO2"
   [../]
   [./R_Fe_consume]
     type = ADMaterialRealAux
@@ -101,25 +124,25 @@
     variable = R_Cr_consume
     property = "consump_rate_Cr"
   [../]
-  [./C_FeO_form]
-    type = VariableTimeIntegrationAux
-    variable_to_integrate = R_FeO_form
-    variable = C_FeO
+  [./R_Si_consume]
+    type = ADMaterialRealAux
+    variable = R_Si_consume
+    property = "consump_rate_Si"
   [../]
-  [./C_CrO_form]
+  [./C_Cr2O3_form]
     type = VariableTimeIntegrationAux
-    variable_to_integrate = R_CrO_form
-    variable = C_CrO
+    variable_to_integrate = R_Cr2O3_form
+    variable = C_Cr2O3
   [../]
-  [./C_CrO2_form]
+  [./C_Fe3O4_form]
     type = VariableTimeIntegrationAux
-    variable_to_integrate = R_CrO3_form
-    variable = C_CrO3
+    variable_to_integrate = R_Fe3O4_form
+    variable = C_Fe3O4
   [../]
-  [./C_CrO3_form]
+  [./C_SiO2_form]
     type = VariableTimeIntegrationAux
-    variable_to_integrate = R_CrO2_form
-    variable = C_CrO2
+    variable_to_integrate = R_SiO2_form
+    variable = C_SiO2
   [../]
   [./C_Fe_consume]
     type = VariableTimeIntegrationAux
@@ -130,6 +153,11 @@
     type = VariableTimeIntegrationAux
     variable_to_integrate = R_Cr_consume
     variable = C_Cr_consume
+  [../]
+  [./C_Si_consume]
+    type = VariableTimeIntegrationAux
+    variable_to_integrate = R_Si_consume
+    variable = C_Si_consume
   [../]
   [./C_Fe_update]
     type = ParsedAux
@@ -142,6 +170,12 @@
     variable = C_Cr
     coupled_variables = 'C_Cr C_Cr_consume'
     expression = 'if(C_Cr - C_Cr_consume > 0.0, C_Cr - C_Cr_consume, 0.0)'
+  [../]
+  [./C_Si_update]
+    type = ParsedAux
+    variable = C_Si
+    coupled_variables = 'C_Si C_Si_consume'
+    expression = 'if(C_Si - C_Si_consume > 0.0, C_Si - C_Si_consume, 0.0)'
   [../]
 []
 
@@ -163,6 +197,14 @@
     variable = C_ox
     eff_diff_coef_pp = eff_diff_coef
   []
+  [C_Ox_drift]
+    type = ADOxyDrift
+    variable = C_ox
+    eff_diff_coef_pp = eff_diff_coef
+    #Vatom = 2.703E-30  # Volume per atom
+    #T = 300          # Temperature
+    grain_boundary_normal_stress = grainBoundaryNormalStress
+  []
   [C_ox_consumption]
     type = ADMatBodyForce
     variable = C_ox
@@ -171,9 +213,9 @@
 []
 
 [ICs]
-  [C_CrO_initial]
+  [C_Cr2O3_initial]
     type = ConstantIC
-    variable = C_CrO
+    variable = C_Cr2O3
     value = 0.000001
   []
 []
@@ -182,52 +224,49 @@
   [O_Source]
     type = DirichletBC
     variable = C_ox
-    boundary = 'left'
+    boundary = 'source'
     value = 1
   []
- [O_Sink]
-   type = DiffusionFluxBC
-   variable = C_ox
-   boundary = 'right'
- []
+  [O_Sinks]
+    type = ADDriftDiffusionFluxBC
+    variable = C_ox
+    eff_diff_coef_pp = eff_diff_coef
+    grain_boundary_normal_stress = grainBoundaryNormalStress
+    boundary = 'sink'
+  []
 []
 
 [Materials]
   [oxidation_rates]
     type = multiCompOxidationRates
-    oxide_phases = 'FeO CrO CrO2 CrO3'
-    oxidation_rate_coeffs = '6E-4 8E-5 4E-5 7E-6'
-    oxide_elements = 'O Fe Cr'
-    stoichometric_coeffs = '1.0 1.0 0.0; 1.0 0.0 1.0; 2.0 0.0 1.0; 3.0 0.0 1.0' 
-    element_concs = 'C_ox C_Fe C_Cr'
+    oxide_phases = 'Cr2O3 Fe3O4 SiO2'
+    oxidation_rate_coeffs = '6E-4 5E-5 7E-4'
+    oxide_elements = 'O Fe Cr Si'
+    stoichometric_coeffs = '3.0 0.0 2.0 0.0; 4.0 3.0 0.0 0.0; 2.0 0.0 0.0 1.0' 
+    element_concs = 'C_ox C_Fe C_Cr C_Si'
   []
 []
 
 [Postprocessors]
-  [C_FeO_avg]
+  [C_Cr2O3_avg]
     type = ElementAverageValue  
-    variable = C_FeO
+    variable = C_Cr2O3
   []
-  [C_CrO_avg]
+  [C_Fe3O4_avg]
     type = ElementAverageValue  
-    variable = C_CrO
+    variable = C_Fe3O4
   []
-  [C_CrO3_avg]
+  [C_SiO2_avg]
     type = ElementAverageValue  
-    variable = C_CrO3
-  []
-  [C_CrO2_avg]
-    type = ElementAverageValue  
-    variable = C_CrO2
+    variable = C_SiO2
   []
   [eff_diff_coef]
     type = ParsedPostprocessor
-    expression = '(D_FeO * C_FeO + D_CrO * C_CrO + D_CrO3 * C_CrO3 + D_CrO2 * C_CrO2) / (C_FeO + C_CrO + C_CrO3 + C_CrO2)'
-    pp_names = 'C_FeO_avg C_CrO_avg C_CrO3_avg C_CrO2_avg'
-    pp_symbols = 'C_FeO C_CrO C_CrO3 C_CrO2'
-    constant_names = 'D_FeO D_CrO D_CrO3 D_CrO2'
-    #constant_expressions = '2E-6 5E-4 5E-2 4.0E-3'
-    constant_expressions = '2E-6 2E-6 2E-6 2E-6'
+    expression = '(D_Cr2O3 * C_Cr2O3 + D_Fe3O4 * C_Fe3O4 + D_SiO2 * C_SiO2) / (C_Cr2O3 + C_Fe3O4 + C_SiO2)'
+    pp_names = 'C_Cr2O3_avg C_Fe3O4_avg C_SiO2_avg'
+    pp_symbols = 'C_Cr2O3 C_Fe3O4 C_SiO2'
+    constant_names = 'D_Cr2O3 D_Fe3O4 D_SiO2'
+    constant_expressions = '2E-6 5E-4 5E-2'
   []
 []
 

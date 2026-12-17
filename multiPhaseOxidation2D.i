@@ -8,7 +8,7 @@
     #elem_type = Quad
     xmax = 7E-2
     xmin = 0
-    ymax = 1E-3
+    ymax = 3.5E-2
     ymin = 0 
   []
 []
@@ -218,11 +218,12 @@
     boundary = 'left'
     value = 1
   []
- [O_Sink]
-   type = DiffusionFluxBC
-   variable = C_ox
-   boundary = 'right'
- []
+  [O_Sink]
+    type = ADDriftDiffusionFluxBC
+    variable = C_ox
+    eff_diff_coef_pp = eff_diff_coef
+    boundary = 'right'
+  []
   [sym_bc]
     type = NeumannBC
     variable = C_ox

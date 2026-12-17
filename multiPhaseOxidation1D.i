@@ -2,14 +2,10 @@
 [Mesh]
   [rectangle]
     type = GeneratedMeshGenerator
-    dim = 2
-    nx = 40
-    ny = 80
-    #elem_type = Quad
+    dim = 1
+    nx = 1000
     xmax = 7E-2
     xmin = 0
-    ymax = 1E-3
-    ymin = 0 
   []
 []
 
@@ -89,37 +85,37 @@
 
 [AuxKernels]
   [./R_Cr2O3_form]
-    type = MaterialRealAux
+    type = ADMaterialRealAux
     variable = R_Cr2O3_form
     property = "form_rate_Cr2O3"
   [../]
   [./R_Fe3O4_form]
-    type = MaterialRealAux
+    type = ADMaterialRealAux
     variable = R_Fe3O4_form
     property = "form_rate_Fe3O4"
   [../]
   [./R_SiO2_form]
-    type = MaterialRealAux
+    type = ADMaterialRealAux
     variable = R_SiO2_form
     property = "form_rate_SiO2"
   [../]
   [./R_FeCr2O4_form]
-    type = MaterialRealAux
+    type = ADMaterialRealAux
     variable = R_FeCr2O4_form
     property = "form_rate_FeCr2O4"
   [../]
   [./R_Fe_consume]
-    type = MaterialRealAux
+    type = ADMaterialRealAux
     variable = R_Fe_consume
     property = "consump_rate_Fe"
   [../]
   [./R_Cr_consume]
-    type = MaterialRealAux
+    type = ADMaterialRealAux
     variable = R_Cr_consume
     property = "consump_rate_Cr"
   [../]
   [./R_Si_consume]
-    type = MaterialRealAux
+    type = ADMaterialRealAux
     variable = R_Si_consume
     property = "consump_rate_Si"
   [../]
@@ -218,30 +214,22 @@
     boundary = 'left'
     value = 1
   []
- [O_Sink]
-   type = DiffusionFluxBC
-   variable = C_ox
-   boundary = 'right'
- []
-  [sym_bc]
-    type = NeumannBC
+  [O_Sink]
+    type = ADDriftDiffusionFluxBC
     variable = C_ox
-    boundary = 'top bottom'
-    value = 0 
+    eff_diff_coef_pp = eff_diff_coef
+    boundary = 'right'
   []
 []
 
 [Materials]
   [oxidation_rates]
     type = multiCompOxidationRates
-    rate_coef_Cr2O3 = 6E-4
-    rate_coef_Fe3O4 = 5E-5
-    rate_coef_SiO2 = 7E-4
-    rate_coef_FeCr2O4 = 0.0
-    O_concentration = C_ox
-    Fe_concentration = C_Fe
-    Cr_concentration = C_Cr
-    Si_concentration = C_Si
+    oxide_phases = 'Cr2O3 Fe3O4 FeCr2O4 SiO2'
+    oxidation_rate_coeffs = '6E-4 5E-5 0.0 7E-4'
+    oxide_elements = 'O Fe Cr Si'
+    stoichometric_coeffs = '3.0 0.0 2.0 0.0; 4.0 3.0 0.0 0.0; 4.0 1.0 2.0 0.0; 2.0 0.0 0.0 1.0' 
+    element_concs = 'C_ox C_Fe C_Cr C_Si'
   []
 []
 

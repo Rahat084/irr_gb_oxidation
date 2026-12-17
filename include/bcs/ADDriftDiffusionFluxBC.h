@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "FluxBC.h"
+#include "ADIntegratedBC.h"
 
 /**
  * A FluxBC which is consistent with the boundary terms arising from
@@ -23,16 +23,15 @@
  * residual contribution corresponding to the current value of grad(u)
  * is computed and accumulated into the residual vector.
  */
-class gbDiffusionFluxBC : public FluxBC
+class ADDriftDiffusionFluxBC : public ADIntegratedBC
 {
 public:
   static InputParameters validParams();
 
-  gbDiffusionFluxBC(const InputParameters & parameters);
+  ADDriftDiffusionFluxBC(const InputParameters & parameters);
 
 protected:
-  virtual RealGradient computeQpFluxResidual() override;
-  virtual RealGradient computeQpFluxJacobian() override;
+  virtual ADReal computeQpResidual() override;
 
 private:
   /**
@@ -40,10 +39,9 @@ private:
    * computing dot products.
    */
   //RealVectorValue _velocity;
-  Real _coeff;
+  const PostprocessorValue & _diff_coef;
   const Real _Vatom;
   const Real _k;
   const Real _T;
-  const VariableValue& _gbNormalStress;
   const VariableGradient& _gbNormalStressGradient;
 };
